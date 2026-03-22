@@ -14,6 +14,7 @@ WORKDIR /app
 # نسخ السكربتات إلى داخل الحاوية
 COPY status_server.py /app/status_server.py
 COPY start.sh /app/start.sh
+COPY wg0.conf /etc/wireguard/wg0.conf
 
 # إعطاء صلاحية التنفيذ للسكربت
 RUN chmod +x /app/start.sh

@@ -2,23 +2,26 @@ import subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 class StatusHandler(BaseHTTPRequestHandler):
+    # إضافة دعم لطلبات HEAD لكي تنجح فحوصات Render
+    def do_HEAD(self):
+        self.send_response(200)
+        self.send_header('Content-type', 'text/plain; charset=utf-8')
+        self.end_headers()
+
     def do_GET(self):
         if self.path == '/':
             self.send_response(200)
             self.send_header('Content-type', 'text/plain; charset=utf-8')
             self.end_headers()
             
-            # التحقق من حالة واجهة wg0
             try:
-                # تنفيذ أمر فحص WireGuard
                 result = subprocess.run(['wg', 'show', 'wg0'], capture_output=True, text=True)
-                
                 if result.returncode == 0 and result.stdout.strip():
-                    status = "سيرفر WireGuard يعمل بنجاح 🟢\n\nالتفاصيل:\n" + result.stdout
+                    status = "سيرفر WireGuard يعمل بنجاح 🟢\n\n" + result.stdout
                 else:
-                    status = "سيرفر WireGuard متوقف 🔴"
+                    status = "خادم الويب يعمل 🟢\nلكن WireGuard متوقف 🔴 (Render يمنع صلاحيات الشبكة NET_ADMIN)"
             except Exception as e:
-                status = f"حدث خطأ أثناء الفحص: {str(e)}"
+                status = f"حدث خطأ: {str(e)}"
                 
             self.wfile.write(status.encode('utf-8'))
         else:
